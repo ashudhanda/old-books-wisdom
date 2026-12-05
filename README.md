@@ -16,8 +16,8 @@ The site is `index.html` plus two image files — no build step, no dependencies
 - **Search:** matches across the book, the quote, the student takeaway, the translation note, the named source, and the Hinglish explanation, so a Hinglish word finds its card too — accents are ignored, so “Muller” finds “Müller”. The folded text of all 30 cards is built once at load, so typing only runs 30 substring checks per keystroke. Filtering or searching also announces the visible count (“Showing N of 30 teachings”) through a polite live region, so screen-reader users hear what changed instead of silence.
 - **Truth-check:** the 32 doubtful attributions are labelled Paraphrase, Fake, Unverified, Unknown, Disputed, Modern, Not a verse, Not translation, or Wrong author, each with the reason it fails the source check and a source link where one exists — 28 of the 32 carry one. Each source link is labelled with its quote, so the links are distinguishable by screen readers.
 - **Counts:** the hero stats (13 works, 30 passages, 32 attributions), the "All N" filter label, and the per-theme counts are all derived from the `items`/`myths` tables at load, so they can never drift from the data.
-- **Keyboard:** press `/` anywhere to focus the search; `Esc` clears it. A “Skip to the library” link appears on keyboard focus, so keyboard users jump straight past the hero. It moves keyboard focus into the library, not just the scroll position.
-- **Browser chrome:** the `theme-color` meta follows the light/dark scheme, and the sticky filter bar keeps a solid background where `color-mix` is unsupported. Link previews use `og-image.jpg` via `og:image` (1200×630 declared) and a `summary_large_image` Twitter card.
+- **Keyboard:** press `/` anywhere to focus the search — the key is also shown inside the search box, not only in its tooltip; `Esc` clears it. A “Skip to the library” link appears on keyboard focus, so keyboard users jump straight past the hero. It moves keyboard focus into the library, not just the scroll position.
+- **Browser chrome:** the `theme-color` meta follows the light/dark scheme, and the sticky filter bar keeps a solid background where `color-mix` is unsupported. Link previews use `og-image.jpg` via `og:image` (1200×630 declared, and the file really is 1200×630) and a `summary_large_image` Twitter card with `twitter:image:alt`; the page also carries a self-referencing canonical link and `og:locale` (`en_US`).
 
 ## Data shape
 
@@ -27,7 +27,7 @@ Each teaching in `index.html` is one object in the `items` array:
 - `book` — book plus location, e.g. `Bhagavad Gita 2.47`
 - `q` — the source-traced quotation
 - `take` — the student takeaway in plain English
-- `src` / `url` — named translation or edition, plus its source link; every teaching now carries one (the last three added: Epictetus Enchiridion 1 → MIT Classics, Sun Tzu Art of War IV.15 and Kautilya Arthashastra I.6 → Wikisource)
+- `src` / `url` — named translation or edition, plus its source link; every teaching now carries one (the last three added: Epictetus Enchiridion 1 → MIT Classics, Sun Tzu Art of War IV.15 and Kautilya Arthashastra I.6 → Wikisource). Two links were re-pointed after a full link check (Dec 2026): Tao Te Ching 64 → MIT Classics (the old beta.the-eye.eu sacred-texts mirror returns an empty reply) and Cajal → the AMACAD article page (the Daedalus PDF returns 403). The Firstpost, Techstory and sacred-texts.com links 403 from a datacenter IP but their homepages do too, so they were left alone as bot-blocking, not dead links.
 - `url` — two source links stay `http://` on purpose: satyananda.eu and nothingistic.org do not serve HTTPS (checked 2026-11-19), so upgrading them breaks the links.
 - `note` — optional translation note, shown under the takeaway
 
