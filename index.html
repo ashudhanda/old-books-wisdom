@@ -85,8 +85,9 @@
     .filter{white-space:nowrap;border:1px solid var(--line);background:transparent;color:var(--muted);padding:9px 13px;border-radius:2px;cursor:pointer;font-size:.78rem;font-weight:700}
     .filter.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
     .search{width:240px;display:flex;align-items:center;border-bottom:1px solid var(--ink)}
-    .search input{width:100%;border:0;background:transparent;color:var(--ink);padding:9px 4px}
+    .search input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);padding:9px 4px}
     .search input::placeholder{color:var(--muted)}
+    .search-key{font-family:inherit;font-size:.72rem;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:1px 6px;margin-left:6px;flex:none}
     .theme-block{margin:0 0 64px}
     .theme-title{display:grid;grid-template-columns:72px 1fr;gap:18px;align-items:center;margin:0 0 22px}
     .theme-title .num{font-family:"Libre Baskerville",serif;font-style:italic;color:var(--accent);font-size:1.1rem;border-right:1px solid var(--line)}
@@ -191,7 +192,7 @@
             <button class="filter" data-filter="desire" aria-pressed="false">Distraction</button>
             <button class="filter" data-filter="failure" aria-pressed="false">Failure</button>
           </div>
-          <label class="search"><input id="search" type="search" placeholder="Search a book or idea" aria-label="Search teachings" aria-keyshortcuts="/" title="Press / to focus search" autocomplete="off"></label>
+          <label class="search"><input id="search" type="search" placeholder="Search a book or idea" aria-label="Search teachings" aria-keyshortcuts="/" title="Press / to focus search" autocomplete="off"><kbd class="search-key" aria-hidden="true">/</kbd></label>
         </div>
       </div>
       <div class="visually-hidden" id="result-count" aria-live="polite"></div>
