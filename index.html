@@ -417,7 +417,7 @@
   // sourced passages / 32 doubtful attributions" can never drift from the
   // data. A "work" is the book name with its chapter/verse location
   // stripped: "Bhagavad Gita 2.47" and "Bhagavad Gita 6.34–35" are one
-  // work, as are the two Meditations entries filed under Marcus Aurelius.
+  // work, as are the six Meditations entries filed under Marcus Aurelius.
   function workOf(book){return book.split(' · ')[0].replace(/\s+\d[\d.\-–—,\s]*$/,'').trim();}
   const works=new Set(items.map(x=>workOf(x.book)));
   [['stat-works',works.size+' classic works'],['stat-passages',items.length+' sourced passages'],['stat-myths',myths.length+' doubtful attributions']].forEach(([id,text])=>{const el=document.getElementById(id);if(el)el.textContent=text;});
