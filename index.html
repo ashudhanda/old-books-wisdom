@@ -377,6 +377,11 @@
   // keystroke; now each keystroke is just 30 includes() checks.
   const hay=items.map(x=>fold(x.book+' '+x.q+' '+x.take+' '+(x.note||'')+' '+x.src+' '+getHinglish(x)));
   const teachings=document.getElementById('teachings');
+  let announceTimer=null;
+  function announce(msg){
+    clearTimeout(announceTimer);
+    announceTimer=setTimeout(()=>{const c=document.getElementById('result-count');if(c)c.textContent=msg;},400);
+  }
   // Rebuild the library from the active theme filter plus the folded
   // search term; the empty-state line shows only when no card is visible.
   function render(active,term){
@@ -410,9 +415,10 @@
       :'No teaching in the '+themes[active][1]+' theme matches that search. Try clearing the search or choosing “All '+items.length+'”.';
     // Announce the visible count, so a screen-reader user hears what a
     // filter or search just did instead of silence; the empty-state line
-    // covers the same case visually.
-    const count=document.getElementById('result-count');
-    if(count)count.textContent=visible?('Showing '+visible+' of '+items.length+' teachings'):'No teaching matches that search';
+    // covers the same case visually. Debounced: typing fires render() per
+    // keystroke, and a live region updated that fast chatters over the
+    // user instead of reporting the settled result.
+    announce(visible?('Showing '+visible+' of '+items.length+' teachings'):'No teaching matches that search');
   }
   let active='all';
   // Derive the "All N" label from the data instead of hard-coding 30, so
