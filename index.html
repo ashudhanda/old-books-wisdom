@@ -400,7 +400,14 @@
       });
       teachings.appendChild(sec);
     });
-    document.getElementById('empty').style.display=visible?'none':'block';
+    const emptyEl=document.getElementById('empty');
+    emptyEl.style.display=visible?'none':'block';
+    // When a theme filter is active the empty state must say so: the
+    // generic "try another word" hint misleads when the teaching exists
+    // but sits under a different theme.
+    if(!visible)emptyEl.textContent=active==='all'
+      ?'No teaching matches that search. Try “time”, “habit”, “Gita”, or “fear”.'
+      :'No teaching in the '+themes[active][1]+' theme matches that search. Try clearing the search or choosing “All '+items.length+'”.';
     // Announce the visible count, so a screen-reader user hears what a
     // filter or search just did instead of silence; the empty-state line
     // covers the same case visually.
