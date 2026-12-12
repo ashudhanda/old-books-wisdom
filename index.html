@@ -381,8 +381,12 @@
   // search term; the empty-state line shows only when no card is visible.
   function render(active,term){
     teachings.innerHTML=''; let visible=0;
+    // Multi-word searches match word by word (AND), so "gita detachment"
+    // finds the Gita card even though that exact phrase never appears in
+    // its text; a single word behaves exactly as before.
+    const words=term?term.split(/\s+/).filter(Boolean):[];
     Object.keys(themes).forEach(key=>{
-      const rows=items.filter((x,i)=>x.t===key&&(active==='all'||x.t===active)&&(!term||hay[i].includes(term)));
+      const rows=items.filter((x,i)=>x.t===key&&(active==='all'||x.t===active)&&words.every(w=>hay[i].includes(w)));
       if(!rows.length)return; visible+=rows.length;
       const sec=document.createElement('section'); sec.className='theme-block'; sec.dataset.theme=key;
       sec.innerHTML='<div class="theme-title"><span class="num">'+themes[key][0]+'</span><h3>'+themes[key][1]+'</h3></div><div class="cards"></div>';
