@@ -440,8 +440,9 @@
   document.getElementById('search').addEventListener('keydown',e=>{if(e.key==='Escape'){if(e.target.value){e.target.value='';render(active,'');}else{e.target.blur();}}});
   // "/" focuses the search from anywhere on the page, unless the user is
   // already typing in a field or an editable region (where "/" is just
-  // a character).
-  document.addEventListener('keydown',e=>{const ae=document.activeElement||{};if(e.key==='/'&&ae.tagName!=='INPUT'&&ae.tagName!=='TEXTAREA'&&!ae.isContentEditable&&!e.ctrlKey&&!e.metaKey){e.preventDefault();document.getElementById('search').focus();}});
+  // a character), or a modifier is held (Alt+/ and friends belong to
+  // the browser/OS, not to this shortcut).
+  document.addEventListener('keydown',e=>{const ae=document.activeElement||{};if(e.key==='/'&&ae.tagName!=='INPUT'&&ae.tagName!=='TEXTAREA'&&ae.tagName!=='SELECT'&&!ae.isContentEditable&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();document.getElementById('search').focus();}});
   const mythList=document.getElementById('mythList');
   // The visible text is "Check the source" on every truth-check link,
   // so the accessible name carries the quote itself (cut at a word
