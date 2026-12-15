@@ -439,7 +439,44 @@
       :(active==='all'?'No teaching matches that search'
         :'No teaching in the '+themes[active][1]+' theme matches that search'));
   }
+  // The view state (theme filter + search) lives in the URL as
+  // ?theme=focus&q=seneca, so a filtered view can be shared or
+  // bookmarked and survives a reload. Restored here, before the first
+  // render; an unknown theme value falls back to "all".
+  const searchEl=document.getElementById('search');
   let active='all';
+  try{
+    const params=new URLSearchParams(location.search);
+    if(params.get('theme')&&themes[params.get('theme')])active=params.get('theme');
+    if(params.get('q'))searchEl.value=params.get('q');
+  }catch(_){/* malformed query string: keep the defaults */}
+  function setActiveFilter(key){
+    document.querySelectorAll('.filter').forEach(b=>{
+      const on=b.dataset.filter===key;
+      b.classList.toggle('active',on);
+      b.setAttribute('aria-pressed',on?'true':'false');
+    });
+  }
+  // Mirror state back into the URL with replaceState (no history spam
+  // per keystroke). Typing syncs debounced — Safari caps history writes
+  // per 30s — while filter clicks and Escape sync at once. Wrapped in
+  // try/catch: replaceState throws on some file:// setups, and a failed
+  // URL sync must never break searching.
+  let syncTimer=null;
+  function syncUrl(immediate){
+    const write=()=>{
+      try{
+        const params=new URLSearchParams();
+        if(active!=='all')params.set('theme',active);
+        const q=searchEl.value.trim();
+        if(q)params.set('q',q);
+        const qs=params.toString();
+        history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash);
+      }catch(_){/* URL sync is best-effort */}
+    };
+    clearTimeout(syncTimer);
+    if(immediate)write();else syncTimer=setTimeout(write,250);
+  }
   // Derive the "All N" label from the data instead of hard-coding 30, so
   // adding or removing a teaching cannot leave a stale count on the button.
   const allBtn=document.querySelector('.filter[data-filter="all"]');
@@ -457,20 +494,21 @@
   function workOf(book){return book.split(' · ')[0].replace(/\s+\d[\d.\-–—,\s]*$/,'').trim();}
   const works=new Set(items.map(x=>workOf(x.book)));
   [['stat-works',works.size+' classic works'],['stat-passages',items.length+' sourced passages'],['stat-myths',myths.length+' doubtful attributions']].forEach(([id,text])=>{const el=document.getElementById(id);if(el)el.textContent=text;});
-  render(active,'',true);
-  document.querySelectorAll('.filter').forEach(btn=>btn.addEventListener('click',function(){document.querySelectorAll('.filter').forEach(b=>{b.classList.remove('active');b.setAttribute('aria-pressed','false')});this.classList.add('active');this.setAttribute('aria-pressed','true');active=this.dataset.filter;render(active,fold(document.getElementById('search').value.trim()))}));
-  document.getElementById('search').addEventListener('input',e=>render(active,fold(e.target.value.trim())));
+  setActiveFilter(active);
+  render(active,fold(searchEl.value.trim()),true);
+  document.querySelectorAll('.filter').forEach(btn=>btn.addEventListener('click',function(){active=this.dataset.filter;setActiveFilter(active);render(active,fold(searchEl.value.trim()));syncUrl(true);}));
+  searchEl.addEventListener('input',e=>{render(active,fold(e.target.value.trim()));syncUrl(false);});
   // Escape clears the search and shows the full library again; with an
   // empty search it moves focus back to the page instead of doing nothing.
   // During IME composition Escape cancels the composition instead, so it
   // must not also wipe the search the user was composing into.
-  document.getElementById('search').addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing){if(e.target.value){e.target.value='';render(active,'');}else{e.target.blur();}}});
+  searchEl.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing){if(e.target.value){e.target.value='';render(active,'');syncUrl(true);}else{e.target.blur();}}});
   // "/" focuses the search from anywhere on the page, unless the user is
   // already typing in a field or an editable region (where "/" is just
   // a character), a modifier is held (Alt+/ and friends belong to the
   // browser/OS, not to this shortcut), or an IME composition is active
   // (the keystroke belongs to the composition, not the page).
-  document.addEventListener('keydown',e=>{const ae=document.activeElement||{};if(e.key==='/'&&!e.isComposing&&ae.tagName!=='INPUT'&&ae.tagName!=='TEXTAREA'&&ae.tagName!=='SELECT'&&!ae.isContentEditable&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();document.getElementById('search').focus();}});
+  document.addEventListener('keydown',e=>{const ae=document.activeElement||{};if(e.key==='/'&&!e.isComposing&&ae.tagName!=='INPUT'&&ae.tagName!=='TEXTAREA'&&ae.tagName!=='SELECT'&&!ae.isContentEditable&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();searchEl.focus();}});
   const mythList=document.getElementById('mythList');
   // The visible text is "Check the source" on every truth-check link,
   // so the accessible name carries the quote itself (cut at a word
