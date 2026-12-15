@@ -394,10 +394,15 @@
     teachings.innerHTML=''; let visible=0;
     // Multi-word searches match word by word (AND), so "gita detachment"
     // finds the Gita card even though that exact phrase never appears in
-    // its text; a single word behaves exactly as before.
-    const words=term?term.split(/\s+/).filter(Boolean):[];
+    // its text; a single word behaves exactly as before. Punctuation
+    // clinging to a word's edges is trimmed, so a pasted "gita," or
+    // "(habit)" still matches; inner punctuation stays, so "don't" and
+    // "6.34-35" keep working. A punctuation-only search matches nothing
+    // rather than silently showing the whole library.
+    const words=term?term.split(/\s+/).map(w=>w.replace(/^[^a-z0-9]+|[^a-z0-9]+$/g,'')).filter(Boolean):[];
+    const punctOnly=!!term&&!words.length;
     Object.keys(themes).forEach(key=>{
-      const rows=items.filter((x,i)=>x.t===key&&(active==='all'||x.t===active)&&words.every(w=>hay[i].includes(w)));
+      const rows=items.filter((x,i)=>x.t===key&&(active==='all'||x.t===active)&&!punctOnly&&words.every(w=>hay[i].includes(w)));
       if(!rows.length)return; visible+=rows.length;
       const sec=document.createElement('section'); sec.className='theme-block'; sec.dataset.theme=key;
       sec.innerHTML='<div class="theme-title"><span class="num">'+themes[key][0]+'</span><h3>'+themes[key][1]+'</h3></div><div class="cards"></div>';
