@@ -393,7 +393,7 @@
   }
   // Rebuild the library from the active theme filter plus the folded
   // search term; the empty-state line shows only when no card is visible.
-  function render(active,term){
+  function render(active,term,silent){
     teachings.innerHTML=''; let visible=0;
     // Multi-word searches match word by word (AND), so "gita detachment"
     // finds the Gita card even though that exact phrase never appears in
@@ -431,8 +431,13 @@
     // filter or search just did instead of silence; the empty-state line
     // covers the same case visually. Debounced: typing fires render() per
     // keystroke, and a live region updated that fast chatters over the
-    // user instead of reporting the settled result.
-    announce(visible?('Showing '+visible+' of '+items.length+' teachings'):'No teaching matches that search');
+    // user instead of reporting the settled result. The initial render
+    // stays silent — announcing "Showing 30 of 30" on page load talks
+    // over the page before the user has done anything — and the empty
+    // announcement names the active theme, like the empty-state line.
+    if(!silent)announce(visible?('Showing '+visible+' of '+items.length+' teachings')
+      :(active==='all'?'No teaching matches that search'
+        :'No teaching in the '+themes[active][1]+' theme matches that search'));
   }
   let active='all';
   // Derive the "All N" label from the data instead of hard-coding 30, so
@@ -452,7 +457,7 @@
   function workOf(book){return book.split(' · ')[0].replace(/\s+\d[\d.\-–—,\s]*$/,'').trim();}
   const works=new Set(items.map(x=>workOf(x.book)));
   [['stat-works',works.size+' classic works'],['stat-passages',items.length+' sourced passages'],['stat-myths',myths.length+' doubtful attributions']].forEach(([id,text])=>{const el=document.getElementById(id);if(el)el.textContent=text;});
-  render(active,'');
+  render(active,'',true);
   document.querySelectorAll('.filter').forEach(btn=>btn.addEventListener('click',function(){document.querySelectorAll('.filter').forEach(b=>{b.classList.remove('active');b.setAttribute('aria-pressed','false')});this.classList.add('active');this.setAttribute('aria-pressed','true');active=this.dataset.filter;render(active,fold(document.getElementById('search').value.trim()))}));
   document.getElementById('search').addEventListener('input',e=>render(active,fold(e.target.value.trim())));
   // Escape clears the search and shows the full library again; with an
