@@ -19,6 +19,18 @@ The site is `index.html` plus two image files — no build step, no dependencies
 - **Keyboard:** press `/` anywhere to focus the search (modifier combos like Alt+/ are left to the browser) — the key is also shown inside the search box, not only in its tooltip; `Esc` clears it. During IME composition both keys belong to the composition: `Esc` cancels it without wiping the search, and `/` does not steal focus. A “Skip to the library” link appears on keyboard focus, so keyboard users jump straight past the hero. It moves keyboard focus into the library, not just the scroll position.
 - **Browser chrome:** the `theme-color` meta follows the light/dark scheme, and the sticky filter bar keeps a solid background where `color-mix` is unsupported. Link previews use `og-image.jpg` via `og:image` (1200×630 declared, and the file really is 1200×630) and a `summary_large_image` Twitter card with `twitter:image:alt`; the page also carries a self-referencing canonical link, `og:locale` (`en_US`), `og:site_name`, `CollectionPage` JSON-LD structured data, and a `sitemap.xml`. The hero preload is marked `fetchpriority="high"` so the largest paint wins bandwidth over the fonts.
 
+## Preview and edit
+
+Preview locally with any static server, e.g. `python3 -m http.server 8000` in this directory, then open `http://localhost:8000/`. Serve it over HTTP rather than opening the file directly if you want to test shared filter links: the `?theme=&q=` URL sync uses `history.replaceState`, which some `file://` setups reject (the page catches that and keeps searching, but the URL will not update).
+
+To add a teaching:
+
+1. Add one object to the `items` array in `index.html` (fields below).
+2. Add its Hinglish line to the `hinglish` map, keyed by the exact `book` string — the page warns in the browser console if this step is missed. (The second William James Ch. IV item is the one exception: it is special-cased in `getHinglish` because both James items share a book key.)
+3. Nothing else needs updating by hand: the hero stats, the "All N" label, and the per-theme counts are derived from the tables at load. Bump `lastmod` in `sitemap.xml` when the change is published.
+
+To add a truth-check entry, append `[status, quote, reason, source-link]` to the `myths` array; the link may be omitted when no reliable tracing exists.
+
 ## Data shape
 
 Each teaching in `index.html` is one object in the `items` array:
