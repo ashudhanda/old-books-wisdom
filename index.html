@@ -146,6 +146,10 @@
     @media(max-width:430px){.wrap,.hero-inner{width:min(100% - 28px,1180px)}h1{font-size:2.75rem}.truth-grid strong{font-size:1.18rem}.truth-grid div{padding:20px 15px}.wisdom{padding:21px 19px}.hero-note span{width:100%}summary{grid-template-columns:82px 1fr 16px;gap:7px}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.plus{transition:none}.skip-link{transition:none}}
   </style>
+  <!-- The filter buttons and search box only work through JavaScript;
+       without it they are dead controls, so hide them and let the
+       noscript notes in the body explain instead. -->
+  <noscript><style>.controls{display:none}</style></noscript>
 </head>
 <body>
   <a class="skip-link" href="#library">Skip to the library</a>
