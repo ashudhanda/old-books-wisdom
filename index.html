@@ -524,7 +524,8 @@
   const mythList=document.getElementById('mythList');
   // The visible text is "Check the source" on every truth-check link,
   // so the accessible name carries the quote itself (cut at a word
-  // boundary) — otherwise a screen reader hears 26 identical links.
+  // boundary) — otherwise a screen reader hears the same link name
+  // repeated for every truth-check entry.
   function mythLabel(m){if(m[1].length<=70)return 'Check the source for '+m[1];const cut=m[1].slice(0,70);const q=(/\s/.test(m[1][70])||/\s$/.test(cut))?cut.trimEnd():cut.replace(/\s\S*$/,'');return 'Check the source for '+q+'…';}
   myths.forEach(m=>{const d=document.createElement('details');const link=m[3]?'<br>'+externalLink(m[3],'Check the source',mythLabel(m)):'';d.innerHTML='<summary><span class="status">'+esc(m[0])+'</span><span class="myth-q">'+esc(m[1])+'</span><span class="plus" aria-hidden="true">+</span></summary><div class="myth-body">'+esc(m[2])+link+'</div>';mythList.appendChild(d)});
 })();
