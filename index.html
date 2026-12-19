@@ -389,6 +389,14 @@
   // ("consistency", "distraction", "failure") finds all six of its
   // cards instead of only the ones whose text repeats the word.
   const hay=items.map(x=>fold(themes[x.t][1]+' '+x.book+' '+x.q+' '+x.take+' '+(x.note||'')+' '+x.src+' '+getHinglish(x)));
+  // Editor check: every teaching needs a Hinglish line and a source link
+  // (README, "Data shape"), but a missing one renders silently without
+  // it. Name the book in the console so the gap is caught while editing,
+  // not by a reader. Invisible to visitors; the card still renders.
+  items.forEach(x=>{
+    if(!getHinglish(x))console.warn('Missing Hinglish line for:',x.book);
+    if(!x.url)console.warn('Missing source link for:',x.book);
+  });
   const teachings=document.getElementById('teachings');
   let announceTimer=null;
   function announce(msg){
