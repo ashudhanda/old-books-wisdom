@@ -392,7 +392,12 @@
   // theme title leads each haystack, so searching a theme name
   // ("consistency", "distraction", "failure") finds all six of its
   // cards instead of only the ones whose text repeats the word.
-  const hay=items.map(x=>fold(themes[x.t][1]+' '+x.book+' '+x.q+' '+x.take+' '+(x.note||'')+' '+x.src+' '+getHinglish(x)));
+  // An unknown theme key (a typo'd `t` while adding a teaching) must not
+  // take the whole page down: themes[x.t] would be undefined and reading
+  // [1] off it throws before anything renders. Fall back to no theme
+  // title here; render() already only walks known themes, so the card is
+  // skipped, and the editor check below names the bad key in the console.
+  const hay=items.map(x=>fold((themes[x.t]?themes[x.t][1]:'')+' '+x.book+' '+x.q+' '+x.take+' '+(x.note||'')+' '+x.src+' '+getHinglish(x)));
   // Editor check: every teaching needs a Hinglish line and a source link
   // (README, "Data shape"), but a missing one renders silently without
   // it. Name the book in the console so the gap is caught while editing,
@@ -400,6 +405,7 @@
   items.forEach(x=>{
     if(!getHinglish(x))console.warn('Missing Hinglish line for:',x.book);
     if(!x.url)console.warn('Missing source link for:',x.book);
+    if(!themes[x.t])console.warn('Unknown theme "'+x.t+'" for:',x.book);
   });
   const teachings=document.getElementById('teachings');
   let announceTimer=null;
