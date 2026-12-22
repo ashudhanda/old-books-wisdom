@@ -501,10 +501,14 @@
   function syncUrl(immediate){
     const write=()=>{
       try{
-        const params=new URLSearchParams();
-        if(active!=='all')params.set('theme',active);
+        // Start from the current query string so unrelated parameters
+        // (a utm_source on a shared link, say) survive the first click
+        // or keystroke instead of being silently stripped; only the
+        // theme/q pair this page owns is set or removed.
+        const params=new URLSearchParams(location.search);
+        if(active!=='all')params.set('theme',active);else params.delete('theme');
         const q=searchEl.value.trim();
-        if(q)params.set('q',q);
+        if(q)params.set('q',q);else params.delete('q');
         const qs=params.toString();
         history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash);
       }catch(_){/* URL sync is best-effort */}
