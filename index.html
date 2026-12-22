@@ -478,7 +478,11 @@
   let active='all';
   try{
     const params=new URLSearchParams(location.search);
-    if(params.get('theme')&&themes[params.get('theme')])active=params.get('theme');
+    // Hand-typed or hand-edited links arrive as ?theme=Focus or with
+    // stray spaces; normalise before the lookup so they still land on
+    // the theme instead of silently falling back to "all".
+    const themeParam=(params.get('theme')||'').trim().toLowerCase();
+    if(themes[themeParam])active=themeParam;
     if(params.get('q'))searchEl.value=params.get('q');
   }catch(_){/* malformed query string: keep the defaults */}
   function setActiveFilter(key){
