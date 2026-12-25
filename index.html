@@ -421,6 +421,9 @@
   // Rebuild the library from the active theme filter plus the folded
   // search term; the empty-state line shows only when no card is visible.
   function render(active,term,silent){
+    // A typo'd data-filter on a button lands here as an unknown theme;
+    // fall back to "all" rather than throw on themes[active] below.
+    if(active!=='all'&&!themes[active])active='all';
     teachings.innerHTML=''; let visible=0;
     // Multi-word searches match word by word (AND), so "gita detachment"
     // finds the Gita card even though that exact phrase never appears in
@@ -538,7 +541,7 @@
   [['stat-works',works.size+' classic works'],['stat-passages',items.length+' sourced passages'],['stat-myths',myths.length+' doubtful attributions']].forEach(([id,text])=>{const el=document.getElementById(id);if(el)el.textContent=text;});
   setActiveFilter(active);
   render(active,fold(searchEl.value.trim()),true);
-  document.querySelectorAll('.filter').forEach(btn=>btn.addEventListener('click',function(){active=this.dataset.filter;setActiveFilter(active);render(active,fold(searchEl.value.trim()));syncUrl(true);}));
+  document.querySelectorAll('.filter').forEach(btn=>btn.addEventListener('click',function(){active=(this.dataset.filter==='all'||themes[this.dataset.filter])?this.dataset.filter:'all';setActiveFilter(active);render(active,fold(searchEl.value.trim()));syncUrl(true);}));
   searchEl.addEventListener('input',e=>{render(active,fold(e.target.value.trim()));syncUrl(false);});
   // Escape clears the search and shows the full library again; with an
   // empty search it moves focus back to the page instead of doing nothing.
