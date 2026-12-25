@@ -418,10 +418,18 @@
   // (README, "Data shape"), but a missing one renders silently without
   // it. Name the book in the console so the gap is caught while editing,
   // not by a reader. Invisible to visitors; the card still renders.
+  const seenTeachings=new Set();
   items.forEach(x=>{
     if(!getHinglish(x))console.warn('Missing Hinglish line for:',x.book);
     if(!x.url)console.warn('Missing source link for:',x.book);
     if(!themes[x.t])console.warn('Unknown theme "'+x.t+'" for:',x.book);
+    if(!x.q||!x.take||!x.src)console.warn('Teaching missing quote/takeaway/source for:',x.book);
+    const key=(x.book||'')+'|'+(x.q||'');
+    if(seenTeachings.has(key))console.warn('Duplicate teaching:',x.book);
+    seenTeachings.add(key);
+  });
+  myths.forEach(m=>{
+    if(!m[0]||!m[1]||!m[2])console.warn('Truth-check myth missing status/quote/reason:',m[1]||m[0]||'(empty entry)');
   });
   const teachings=document.getElementById('teachings');
   let announceTimer=null;
