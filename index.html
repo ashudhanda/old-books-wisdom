@@ -368,7 +368,7 @@
   // Keep both in sync if either quote changes. Anything unkeyed returns ""
   // so a card never prints "undefined" and a search never matches it.
   function getHinglish(item){
-    if(item.book==="William James · Principles of Psychology, Ch. IV"&&item.q.startsWith("The great thing")){
+    if(item.book==="William James · Principles of Psychology, Ch. IV"&&(item.q||"").startsWith("The great thing")){
       return "Aisi aadatein banao jisse sahi kaam karna har din thoda aasaan ho. Tab nervous system tumhare against nahi, tumhare saath kaam karega.";
     }
     // Unknown book key -> "" instead of undefined, so the card never
@@ -399,7 +399,10 @@
   // [1] off it throws before anything renders. Fall back to no theme
   // title here; render() already only walks known themes, so the card is
   // skipped, and the editor check below names the bad key in the console.
-  const hay=items.map(x=>fold((themes[x.t]?themes[x.t][1]:'')+' '+x.book+' '+x.q+' '+x.take+' '+(x.note||'')+' '+x.src+' '+getHinglish(x)));
+  // Missing fields fall back to "" everywhere below, so one half-typed
+  // teaching renders as a sparse card instead of printing "undefined"
+  // or throwing before the rest of the library renders.
+  const hay=items.map(x=>fold((themes[x.t]?themes[x.t][1]:'')+' '+(x.book||'')+' '+(x.q||'')+' '+(x.take||'')+' '+(x.note||'')+' '+(x.src||'')+' '+getHinglish(x)));
   // Editor check: every teaching needs a Hinglish line and a source link
   // (README, "Data shape"), but a missing one renders silently without
   // it. Name the book in the console so the gap is caught while editing,
@@ -442,10 +445,10 @@
       sec.innerHTML='<div class="theme-title"><span class="num">'+themes[key][0]+'</span><h3>'+themes[key][1]+'</h3></div><div class="cards"></div>';
       const grid=sec.querySelector('.cards');
       rows.forEach(x=>{
-        const a=x.url?externalLink(x.url,x.src):'<span>'+esc(x.src)+'</span>';
+        const a=x.url?externalLink(x.url,x.src||''):'<span>'+esc(x.src||'')+'</span>';
         const el=document.createElement('article');el.className='wisdom';
         const hl=getHinglish(x);
-        el.innerHTML='<div class="card-top"><span class="book">'+esc(x.book)+'</span><span class="verified">Source-traced</span></div><blockquote>“'+esc(x.q)+'”</blockquote><div class="takeaway"><b>For a student:</b> '+esc(x.take)+(x.note?'<br><small><b>Translation note:</b> '+esc(x.note)+'</small>':'')+'</div>'+(hl?'<div class="hinglish" lang="hi-Latn"><b>Hinglish mein:</b> '+esc(hl)+'</div>':'')+'<div class="source-row"><span>Source</span>'+a+'</div>';
+        el.innerHTML='<div class="card-top"><span class="book">'+esc(x.book||'')+'</span><span class="verified">Source-traced</span></div><blockquote>“'+esc(x.q||'')+'”</blockquote><div class="takeaway"><b>For a student:</b> '+esc(x.take||'')+(x.note?'<br><small><b>Translation note:</b> '+esc(x.note)+'</small>':'')+'</div>'+(hl?'<div class="hinglish" lang="hi-Latn"><b>Hinglish mein:</b> '+esc(hl)+'</div>':'')+'<div class="source-row"><span>Source</span>'+a+'</div>';
         grid.appendChild(el);
       });
       teachings.appendChild(sec);
@@ -530,8 +533,8 @@
   // data. A "work" is the book name with its chapter/verse location
   // stripped: "Bhagavad Gita 2.47" and "Bhagavad Gita 6.34–35" are one
   // work, as are the six Meditations entries filed under Marcus Aurelius.
-  function workOf(book){return book.split(' · ')[0].replace(/\s+\d[\d.\-–—,\s]*$/,'').trim();}
-  const works=new Set(items.map(x=>workOf(x.book)));
+  function workOf(book){return String(book||'').split(' · ')[0].replace(/\s+\d[\d.\-–—,\s]*$/,'').trim();}
+  const works=new Set(items.map(x=>workOf(x.book)).filter(Boolean));
   [['stat-works',works.size+' classic works'],['stat-passages',items.length+' sourced passages'],['stat-myths',myths.length+' doubtful attributions']].forEach(([id,text])=>{const el=document.getElementById(id);if(el)el.textContent=text;});
   setActiveFilter(active);
   render(active,fold(searchEl.value.trim()),true);
