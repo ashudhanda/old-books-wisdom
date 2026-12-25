@@ -449,8 +449,14 @@
     // plural, so trimming one trailing "s" closes the other direction.
     // Words ending in ss/us/is keep it — "focus" and "this" are not
     // plurals, and trimming them would widen the search for nothing.
+    // The other plural shapes fold back too: "studies" -> "study",
+    // "classes"/"focuses" -> "class"/"focus".
     const words=term?term.split(/\s+/).map(w=>w.replace(/^[^a-z0-9]+|[^a-z0-9]+$/g,'')).filter(Boolean)
-      .map(w=>(w.length>4&&/s$/.test(w)&&!/(ss|us|is)$/.test(w))?w.slice(0,-1):w):[];
+      .map(w=>{
+        if(w.length>4&&/ies$/.test(w))return w.slice(0,-3)+'y';
+        if(w.length>4&&/(s|x|z|ch|sh)es$/.test(w))return w.slice(0,-2);
+        return (w.length>4&&/s$/.test(w)&&!/(ss|us|is)$/.test(w))?w.slice(0,-1):w;
+      }):[];
     const punctOnly=!!term&&!words.length;
     Object.keys(themes).forEach(key=>{
       const rows=items.filter((x,i)=>x.t===key&&(active==='all'||x.t===active)&&!punctOnly&&words.every(w=>hay[i].includes(w)));
