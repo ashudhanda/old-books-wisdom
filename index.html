@@ -573,9 +573,15 @@
   searchEl.addEventListener('input',e=>{render(active,fold(e.target.value.trim()));syncUrl(false);});
   // Escape clears the search and shows the full library again; with an
   // empty search it moves focus back to the page instead of doing nothing.
-  // During IME composition Escape cancels the composition instead, so it
-  // must not also wipe the search the user was composing into.
-  searchEl.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.isComposing){if(e.target.value){e.target.value='';render(active,'');syncUrl(true);}else{e.target.blur();}}});
+  // Enter confirms the search: there is no form to submit, so without
+  // this it did nothing and the mobile keyboard stayed over the results.
+  // During IME composition both keys belong to the composition (Escape
+  // cancels it, Enter confirms it), so neither may clear or blur then.
+  searchEl.addEventListener('keydown',e=>{
+    if(e.isComposing)return;
+    if(e.key==='Escape'){if(e.target.value){e.target.value='';render(active,'');syncUrl(true);}else{e.target.blur();}}
+    else if(e.key==='Enter'){e.preventDefault();e.target.blur();}
+  });
   // "/" focuses the search from anywhere on the page, unless the user is
   // already typing in a field or an editable region (where "/" is just
   // a character), a modifier is held (Alt+/ and friends belong to the
