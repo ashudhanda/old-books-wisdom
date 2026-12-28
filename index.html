@@ -410,8 +410,11 @@
   // Readers search by the name they know, which is not always the name
   // on the card: "laozi" for the Tao Te Ching, "chanakya" for Kautilya,
   // "patanjali" for the Yoga Sutras, "buddha" for the Dhammapada,
-  // "krishna" for the Gita, "stoic" for Marcus/Seneca/Epictetus.
-  const aliases=[[/^Tao Te Ching/,'laozi lao tzu'],[/^Kautilya/,'chanakya'],[/^Yoga Sutras/,'patanjali'],[/^Dhammapada/,'buddha'],[/^Bhagavad Gita/,'krishna'],[/^(Marcus Aurelius|Seneca|Epictetus)/,'stoic stoicism']];
+  // "krishna" for the Gita, "stoic" for Marcus/Seneca/Epictetus. The
+  // other spellings readers type count too: "geeta" (and the epic it
+  // sits in, "mahabharata"), "dao" for the Tao, "tirukkural" with one
+  // k, and "buddhist", which is not a substring of "buddha".
+  const aliases=[[/^Tao Te Ching/,'laozi lao tzu dao'],[/^Kautilya/,'chanakya'],[/^Yoga Sutras/,'patanjali'],[/^Dhammapada/,'buddha buddhist'],[/^Bhagavad Gita/,'krishna geeta mahabharata'],[/^Thirukkural/,'tirukkural'],[/^(Marcus Aurelius|Seneca|Epictetus)/,'stoic stoicism']];
   function aliasOf(book){const hit=aliases.find(([re])=>re.test(book));return hit?hit[1]:'';}
   const hay=items.map(x=>fold((themes[x.t]?themes[x.t][1]:'')+' '+(x.book||'')+' '+aliasOf(x.book||'')+' '+(x.q||'')+' '+(x.take||'')+' '+(x.note||'')+' '+(x.src||'')+' '+getHinglish(x)));
   // Editor check: every teaching needs a Hinglish line and a source link
