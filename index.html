@@ -425,14 +425,26 @@
   items.forEach(x=>{
     if(!getHinglish(x))console.warn('Missing Hinglish line for:',x.book);
     if(!x.url)console.warn('Missing source link for:',x.book);
+    // externalLink renders a non-http(s) URL as plain text, so a pasted
+    // javascript:/data: link (or a typo'd scheme) would silently lose
+    // its link; name it here instead.
+    if(x.url&&!/^\s*https?:\/\//i.test(x.url))console.warn('Source link is not http(s) for:',x.book);
     if(!themes[x.t])console.warn('Unknown theme "'+x.t+'" for:',x.book);
     if(!x.q||!x.take||!x.src)console.warn('Teaching missing quote/takeaway/source for:',x.book);
     const key=(x.book||'')+'|'+(x.q||'');
     if(seenTeachings.has(key))console.warn('Duplicate teaching:',x.book);
     seenTeachings.add(key);
   });
+  // The status labels the legend above the list explains; a typo'd one
+  // ("Paraphrased") would render unexplained, and a duplicated quote
+  // would list the same line twice — warn on both while editing.
+  const mythStatuses=new Set(['Paraphrase','Fake','Unverified','Unknown','Disputed','Modern','Not a verse','Not translation','Wrong author']);
+  const seenMyths=new Set();
   myths.forEach(m=>{
     if(!m[0]||!m[1]||!m[2])console.warn('Truth-check myth missing status/quote/reason:',m[1]||m[0]||'(empty entry)');
+    if(m[0]&&!mythStatuses.has(m[0]))console.warn('Unknown truth-check status "'+m[0]+'" for:',m[1]);
+    if(m[1]&&seenMyths.has(m[1]))console.warn('Duplicate truth-check entry:',m[1]);
+    if(m[1])seenMyths.add(m[1]);
   });
   const teachings=document.getElementById('teachings');
   let announceTimer=null;
