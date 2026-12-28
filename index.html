@@ -178,6 +178,15 @@
        clicking, so show every reason. Separate rule: browsers without
        ::details-content drop only this, not the print block above. */
     @media print{details::details-content{content-visibility:visible}}
+    /* Forced-colors (Windows High Contrast) strips the backgrounds
+       that mark the active filter and the "Source-traced" badge, so
+       give both a system-colour edge that survives the remapping. */
+    @media(forced-colors:active){
+      .filter.active{outline:2px solid Highlight;outline-offset:-2px}
+      .verified{border-color:CanvasText}
+      .search{border-bottom-color:CanvasText}
+      .search-key{border-color:CanvasText}
+    }
   </style>
   <!-- The filter buttons and search box only work through JavaScript;
        without it they are dead controls, so hide them and let the
