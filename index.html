@@ -498,9 +498,11 @@
     // keystroke, and a live region updated that fast chatters over the
     // user instead of reporting the settled result. The initial render
     // stays silent — announcing "Showing 30 of 30" on page load talks
-    // over the page before the user has done anything — and the empty
-    // announcement names the active theme, like the empty-state line.
-    if(!silent)announce(visible?('Showing '+visible+' of '+items.length+' teachings')
+    // over the page before the user has done anything. Under a theme
+    // filter the count names the theme, like the empty announcement
+    // already did: "Showing 1 of 30" alone leaves the listener guessing
+    // whether the other matches are hidden by the filter.
+    if(!silent)announce(visible?('Showing '+visible+' of '+items.length+' teachings'+(active==='all'?'':' in '+themes[active][1]))
       :(active==='all'?'No teaching matches that search'
         :'No teaching in the '+themes[active][1]+' theme matches that search'));
   }
