@@ -145,6 +145,39 @@
     }
     @media(max-width:430px){.wrap,.hero-inner{width:min(100% - 28px,1180px)}h1{font-size:2.75rem}.truth-grid strong{font-size:1.18rem}.truth-grid div{padding:20px 15px}.wisdom{padding:21px 19px}.hero-note span{width:100%}summary{grid-template-columns:82px 1fr 16px;gap:7px}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.plus{transition:none}.skip-link{transition:none}}
+    /* Print: browsers drop backgrounds by default, so the hero, the
+       dark truth-check section and the closing band would print their
+       near-white text on white paper. Force a light palette (the
+       variables cover the themed sections, the explicit rules the
+       hardcoded dark ones), drop the interactive controls, keep cards
+       whole across pages, and spell source URLs out — a printed
+       "Check the source" link is useless without its address. */
+    @media print{
+      :root{--ink:#000;--muted:#333;--paper:#fff;--paper-2:#fff;--surface:#fff;--line:#999;--accent:#000;--accent-2:#000;--dark:#fff;--gold:#000;--shadow:none}
+      body{background:#fff;color:#000}
+      .controls,.skip-link,.search-key,.plus{display:none}
+      .hero{min-height:0;background:#fff;color:#000}
+      .hero:before{display:none}
+      .hero-inner{padding:24px 0}
+      .hero p,.stamp,.hero-note span{color:#333}
+      .stamp:before{background:#333}
+      .hero-note span{border-top-color:#999}
+      .falsehoods{background:#fff;color:#000;padding:40px 0}
+      .falsehoods h2,.falsehoods .section-mark{color:#000}
+      .falsehoods .section-head p,.myth-body{color:#333}
+      .warning{color:#333;border-top-color:#999;border-bottom-color:#999}
+      .myths{background:#fff;border-color:#999}
+      details{background:#fff}
+      .status{color:#000}
+      .closing{background:#fff;color:#000}
+      .closing cite{color:#333}
+      .wisdom,details,.theme-block{break-inside:avoid}
+      .source-row a:after,.myth-body a:after{content:" (" attr(href) ")";word-break:break-all}
+    }
+    /* Closed truth-check entries hide their body; on paper there is no
+       clicking, so show every reason. Separate rule: browsers without
+       ::details-content drop only this, not the print block above. */
+    @media print{details::details-content{content-visibility:visible}}
   </style>
   <!-- The filter buttons and search box only work through JavaScript;
        without it they are dead controls, so hide them and let the
