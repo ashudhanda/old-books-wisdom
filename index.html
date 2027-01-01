@@ -406,8 +406,11 @@
     // Source links are hand-pasted into the tables; only http(s) may
     // become a link, so a pasted javascript:/data: URL renders as
     // plain text instead of a clickable script.
-    if(!/^\s*https?:\/\//i.test(String(href)))return esc(label);
-    return '<a href="'+esc(href)+'" target="_blank" rel="noopener" aria-label="'+esc(aria||label)+' (opens in new tab)">'+esc(label)+' <span aria-hidden="true">↗</span></a>';}
+    // Hand-pasted links often carry stray leading/trailing spaces;
+    // trim them so the href is the exact address, not a padded one.
+    const clean=String(href).trim();
+    if(!/^https?:\/\//i.test(clean))return esc(label);
+    return '<a href="'+esc(clean)+'" target="_blank" rel="noopener" aria-label="'+esc(aria||label)+' (opens in new tab)">'+esc(label)+' <span aria-hidden="true">↗</span></a>';}
   // Hinglish line for a teaching, keyed by its book string. The two
   // William James Ch. IV items share one book key, so the map entry covers
   // the "Never suffer an exception" habit item and the special case below
