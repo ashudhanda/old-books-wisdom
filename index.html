@@ -626,7 +626,14 @@
   setActiveFilter(active);
   render(active,fold(searchEl.value.trim()),true);
   document.querySelectorAll('.filter').forEach(btn=>btn.addEventListener('click',function(){active=(this.dataset.filter==='all'||themes[this.dataset.filter])?this.dataset.filter:'all';setActiveFilter(active);render(active,fold(searchEl.value.trim()));syncUrl(true);}));
-  searchEl.addEventListener('input',e=>{render(active,fold(e.target.value.trim()));syncUrl(false);});
+  // During IME composition the input value is intermediate text (pinyin,
+  // a half-typed syllable), not a search term: filtering on it empties
+  // the library mid-composition. Wait for compositionend, then search
+  // the committed text. Some browsers also fire a final input event
+  // with isComposing false; rendering twice with the same term is
+  // harmless.
+  searchEl.addEventListener('input',e=>{if(e.isComposing)return;render(active,fold(e.target.value.trim()));syncUrl(false);});
+  searchEl.addEventListener('compositionend',e=>{render(active,fold(e.target.value.trim()));syncUrl(false);});
   // Escape clears the search and shows the full library again; with an
   // empty search it moves focus back to the page instead of doing nothing.
   // Enter confirms the search: there is no form to submit, so without
