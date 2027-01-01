@@ -533,7 +533,10 @@
       sec.innerHTML='<div class="theme-title"><span class="num">'+themes[key][0]+'</span><h3>'+themes[key][1]+'</h3></div><div class="cards"></div>';
       const grid=sec.querySelector('.cards');
       rows.forEach(x=>{
-        const a=x.url?externalLink(x.url,x.src||''):'<span>'+esc(x.src||'')+'</span>';
+        // A missing src name must not render an empty link (nothing to
+        // click, nothing for a screen reader to announce); fall back to
+        // the same label the truth-check links use.
+        const a=x.url?externalLink(x.url,x.src||'Check the source'):'<span>'+esc(x.src||'')+'</span>';
         const el=document.createElement('article');el.className='wisdom';
         const hl=getHinglish(x);
         el.innerHTML='<div class="card-top"><span class="book">'+esc(x.book||'')+'</span><span class="verified">Source-traced</span></div><blockquote>“'+esc(x.q||'')+'”</blockquote><div class="takeaway"><b>For a student:</b> '+esc(x.take||'')+(x.note?'<br><small><b>Translation note:</b> '+esc(x.note)+'</small>':'')+'</div>'+(hl?'<div class="hinglish" lang="hi-Latn"><b>Hinglish mein:</b> '+esc(hl)+'</div>':'')+'<div class="source-row"><span>Source</span>'+a+'</div>';
