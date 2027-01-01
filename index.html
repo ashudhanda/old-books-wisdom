@@ -488,6 +488,9 @@
   myths.forEach(m=>{
     if(!m[0]||!m[1]||!m[2])console.warn('Truth-check myth missing status/quote/reason:',m[1]||m[0]||'(empty entry)');
     if(m[0]&&!mythStatuses.has(m[0]))console.warn('Unknown truth-check status "'+m[0]+'" for:',m[1]);
+    // Same as teachings: externalLink renders a non-http(s) link as
+    // plain text, so a typo'd scheme would silently lose the link.
+    if(m[3]&&!/^\s*https?:\/\//i.test(m[3]))console.warn('Truth-check source link is not http(s) for:',m[1]);
     if(m[1]&&seenMyths.has(m[1]))console.warn('Duplicate truth-check entry:',m[1]);
     if(m[1])seenMyths.add(m[1]);
   });
