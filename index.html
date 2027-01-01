@@ -634,6 +634,12 @@
   // harmless.
   searchEl.addEventListener('input',e=>{if(e.isComposing)return;render(active,fold(e.target.value.trim()));syncUrl(false);});
   searchEl.addEventListener('compositionend',e=>{render(active,fold(e.target.value.trim()));syncUrl(false);});
+  // The native clear button inside a search input fires a 'search'
+  // event; in some browsers (Safari) it does not fire 'input', so
+  // without this the box empties but the library stays filtered.
+  // Enter fires it too in some browsers — re-rendering the same
+  // term is harmless.
+  searchEl.addEventListener('search',e=>{render(active,fold(e.target.value.trim()));syncUrl(false);});
   // Escape clears the search and shows the full library again; with an
   // empty search it moves focus back to the page instead of doing nothing.
   // Enter confirms the search: there is no form to submit, so without
